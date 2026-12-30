@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tia phóng xạ AR</title>
+<meta name="description" content="Thí nghiệm thực tế ảo tăng cường (AR) về tia phóng xạ: tia α, β, γ trong điện trường và từ trường, khả năng đâm xuyên, ion hoá, máy đếm và định luật phân rã.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Tia phóng xạ</h1>
+    <nav aria-label="Chọn thí nghiệm"><button data-m="e">Điện trường</button><button data-m="b">Từ trường</button><button data-m="p">Đâm xuyên</button><button data-m="i">Ion hoá</button><button data-m="c">Máy đếm</button><button data-m="d">Phân rã</button></nav>
+    <button id="arBtn">Xem AR</button>
+  </header>
+  <main id="view">
+    <video id="cam" playsinline muted></video>
+    <canvas id="gl" aria-label="Mô hình 3D. Kéo để xoay, chụm hai ngón hoặc lăn chuột để phóng to."></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="top"><p id="hint" role="status" hidden></p><div id="live"></div><p id="scale" hidden></p></div>
+    <div id="bar">
+      <div class="tool grow" data-for="e"><label for="u">Hiệu điện thế</label><input id="u" type="range" min="-100" max="100" step="5"><output id="uV"></output></div>
+      <div class="tool grow" data-for="b"><label for="bf">Cảm ứng từ</label><input id="bf" type="range" min="-1" max="1" step="0.05"><output id="bV"></output></div>
+      <div class="tool seg" data-for="b" role="group" aria-label="Loại nam châm" id="mag"><button data-v="0"><span class="lg">Nam châm </span>yếu</button><button data-v="1"><span class="lg">Nam châm </span>mạnh</button></div>
+      <div class="tool seg" data-for="e b" role="group" aria-label="Chọn tia" id="rays"><button data-k="a">α</button><button data-k="b">β⁻</button><button data-k="p">β⁺</button><button data-k="g">γ</button></div>
+      <div class="tool seg" data-for="p" role="group" aria-label="Vật chắn" id="pre"><button data-v="0,0,0">Không chắn</button><button data-v="0.1,0,0">Giấy</button><button data-v="0,5,0">Nhôm</button><button data-v="0,0,20">Chì</button><button data-v="0.1,5,20">Cả ba</button></div>
+      <div class="tool seg" data-for="i" role="group" aria-label="Chọn tia trong buồng sương" id="ion"><button data-v="a">Tia α</button><button data-v="b">Tia β</button><button data-v="g">Tia γ</button><button data-v="all">Cả ba</button></div>
+      <div class="tool grow" data-for="c" id="rTool"><label for="r">Khoảng cách</label><input id="r" type="range" min="5" max="100" step="5"><output id="rV"></output></div>
+      <div class="tool" data-for="d"><label for="iso">Đồng vị</label><select id="iso"></select></div>
+      <div class="row">
+        <button id="vec" data-for="e b">Vectơ<span class="lg"> v, F</span></button>
+        <button id="big" data-for="e b">Phóng đại α</button>
+        <button id="go" class="main" data-for="d">Bắt đầu</button>
+        <button id="again" data-for="d">Làm lại</button>
+        <button id="hot" data-for="d">Nung nóng</button>
+        <button id="meas" class="main" data-for="c">Đo 5 giây</button>
+        <button id="pb" data-for="c">Chắn chì</button>
+        <button id="snd" data-for="c">Âm thanh</button>
+        <button id="phone" data-for="c">Đo bằng điện thoại</button>
+        <button id="play" data-for="e b p i">Tạm dừng</button>
+        <button id="names" data-for="e b p i c">Nhãn</button>
+        <button id="home">Góc đầu</button>
+        <button id="panelBtn" hidden aria-expanded="false">Bài học</button>
+      </div>
+    </div>
+  </main>
+  <aside id="panel">
+    <section data-for="e">
+      <h2>Tia phóng xạ đi qua điện trường</h2>
+      <p>Chùm tia bay ngang qua khoảng giữa hai bản kim loại rồi đập vào màn huỳnh quang. Tia mang điện bị lực điện kéo lệch, tia không mang điện đi thẳng.</p>
+      <ul class="see"><li class="a"><b>Tia α</b> lệch về bản âm, vì hạt α mang điện +2e.</li><li class="b"><b>Tia β⁻</b> lệch về bản dương, vì là electron mang điện −e.</li><li class="p"><b>Tia β⁺</b> lệch về bản âm, vì là positron mang điện +e.</li><li class="g"><b>Tia γ</b> không lệch, vì là sóng điện từ, không mang điện.</li></ul>
+      <h2>Góc lệch đang tính</h2><table id="tE"></table>
+      <p class="note">Hạt α có điện tích lớn gấp đôi nhưng khối lượng gấp khoảng 7300 lần electron, nên lệch ít hơn tia β.</p>
+      <h2>Em thử xem</h2>
+      <ol><li>Kéo hiệu điện thế về 0. Bốn tia nằm ở đâu?</li><li>Đổi dấu hiệu điện thế. Tia nào đổi phía, tia nào không?</li><li>Tắt <b>Phóng đại α</b> để thấy độ lệch thật của tia α.</li></ol>
+    </section>
+    <section data-for="b">
+      <h2>Tia phóng xạ đi qua từ trường</h2>
+      <p>Từ trường vuông góc với chùm tia. Lực Lorentz luôn vuông góc với vận tốc nên quỹ đạo là cung tròn, tốc độ của hạt không đổi.</p>
+      <p class="formula">r = <span class="frac"><i>p</i><i>|q|B</i></span></p>
+      <ul class="see"><li class="a"><b>Tia α</b> và <b>tia β⁺</b> lệch cùng phía vì đều mang điện dương.</li><li class="b"><b>Tia β⁻</b> lệch về phía ngược lại.</li><li class="g"><b>Tia γ</b> đi thẳng.</li></ul>
+      <h2>Bán kính quỹ đạo đang tính</h2><table id="tB"></table>
+      <h2>Em thử xem</h2>
+      <ol><li>Bật <b>Vectơ</b> rồi kiểm tra chiều lực bằng quy tắc bàn tay trái. Với β⁻, ngón cái chỉ ngược chiều lực.</li><li>Đổi chiều từ trường bằng cách kéo thanh trượt sang bên kia.</li><li>Chọn <b>Nam châm mạnh</b>. Tia α lệch thấy rõ, còn tia β quay ngược về hộp chì. Vì sao?</li></ol>
+      <p class="note">Dấu × là từ trường hướng từ trước ra sau, dấu chấm là từ sau ra trước. Cực phía trước được vẽ trong suốt để nhìn vào bên trong.</p>
+    </section>
+    <section data-for="p">
+      <h2>Khả năng đâm xuyên</h2>
+      <p>Ba chùm tia cùng đi qua các tấm chắn tới ba đầu dò. Chớp sáng là nơi một hạt bị giữ lại.</p>
+      <div class="ctl"><label for="t0">Giấy</label><output id="t0V"></output><input id="t0" type="range" min="0" max="1" step="0.1"></div>
+      <div class="ctl"><label for="t1">Nhôm</label><output id="t1V"></output><input id="t1" type="range" min="0" max="10" step="0.5"></div>
+      <div class="ctl"><label for="t2">Chì</label><output id="t2V"></output><input id="t2" type="range" min="0" max="100" step="5"></div>
+      <h2>Phần tia đi qua được</h2><table id="tP"></table>
+      <ul class="see"><li class="a"><b>Tia α</b> bị một tờ giấy chặn. Trong không khí chỉ đi được vài centimet.</li><li class="b"><b>Tia β</b> xuyên qua giấy, bị vài milimet nhôm chặn.</li><li class="g"><b>Tia γ</b> xuyên mạnh nhất. Chì dày chỉ làm nó yếu dần, không chặn hết.</li></ul>
+      <h2>Em thử xem</h2>
+      <ol><li>Cần bao nhiêu milimet nhôm để chặn hết tia β?</li><li>Mỗi lần thêm 5 mm chì, tia γ còn lại mấy phần?</li></ol>
+      <p class="note">Tính với α 5,5 MeV, β có năng lượng tối đa 1,5 MeV và γ 0,662 MeV. Bề dày các tấm vẽ không theo tỉ lệ, và mô hình không tính phần tia bị không khí giữ lại.</p>
+    </section>
+    <section data-for="i">
+      <h2>Tia phóng xạ làm ion hoá không khí</h2>
+      <p>Mắt không thấy được tia phóng xạ. Khi bay qua buồng sương, tia tách electron khỏi các phân tử khí. Hơi cồn đọng quanh các ion thành vệt giọt nhỏ, cho thấy đường đi của tia.</p>
+      <table><tr><th>Tia</th><th>Vệt sương</th><th>Cặp ion mỗi mm</th></tr><tr><td class="a">α</td><td>Đậm, thẳng, dài khoảng 4 cm</td><td>vài nghìn</td></tr><tr><td class="b">β</td><td>Mảnh, dài, hơi ngoằn ngoèo</td><td>dưới 10</td></tr><tr><td class="g">γ</td><td>Không có vệt riêng, thỉnh thoảng làm bật ra electron</td><td>rất ít</td></tr></table>
+      <h2>Vì sao tia α đâm xuyên kém?</h2>
+      <p>Hạt α ion hoá mạnh nên mất năng lượng rất nhanh. Tia γ ion hoá yếu nhất và đi xa nhất.</p>
+      <h2>Em thử xem</h2>
+      <ol><li>So sánh độ dài vệt của tia α với đường kính buồng sương.</li><li>Chọn <b>Cả ba</b> rồi bấm <b>Tạm dừng</b>. Em phân biệt được từng loại vệt không?</li></ol>
+      <p class="note">Độ dài vệt α vẽ đúng tỉ lệ với buồng sương. Vì tia α ion hoá mạnh, chất phóng xạ phát α nguy hiểm nhất khi lọt vào trong cơ thể.</p>
+    </section>
+    <section data-for="c">
+      <h2>Đo tia γ bằng máy đếm</h2>
+      <p>Mỗi tia γ lọt vào đầu dò tạo một tiếng tách. Càng xa nguồn, tia toả ra càng thưa nên máy đếm được càng ít.</p>
+      <h2>Kết quả đo</h2>
+      <canvas id="plotC" class="plot" role="img" aria-label="Đồ thị số đếm mỗi giây theo khoảng cách"></canvas>
+      <table id="tC"></table>
+      <p><button id="clr">Xoá số đo</button></p>
+      <h2>Em thử xem</h2>
+      <ol><li>Đo ở 10 cm, 20 cm và 40 cm. Khoảng cách gấp đôi thì số đếm giảm mấy lần?</li><li>Đo lại một vị trí ba lần. Vì sao kết quả không giống hệt nhau?</li><li>Khi xem AR, chọn <b>Đo bằng điện thoại</b> rồi đưa điện thoại lại gần, ra xa nguồn. Đứng sau tấm chì thì sao?</li></ol>
+      <h2>Ba cách giảm phơi nhiễm</h2>
+      <p>Đứng xa nguồn, giảm thời gian ở gần và dùng vật chắn.</p>
+      <p class="note">Nguồn trong bài là nguồn ảo, điện thoại không đo phóng xạ thật. Khi dùng thẻ AR, khoảng cách chỉ đúng nếu thẻ in khổ A4, ô đen rộng 9,6 cm. Số đếm gồm cả phông nền 0,5 lần mỗi giây.</p>
+    </section>
+    <section data-for="d">
+      <h2>Định luật phóng xạ</h2>
+      <p id="eq"></p><p id="use"></p>
+      <canvas id="plotD" class="plot" role="img" aria-label="Đồ thị số hạt nhân còn lại theo thời gian"></canvas>
+      <p class="formula">N = N₀ · 2<sup>−t/T</sup></p>
+      <dl id="nums"></dl>
+      <p>Không thể biết trước hạt nhân nào sẽ phân rã. Nhưng với nhiều hạt nhân, cứ sau mỗi chu kì bán rã T lại còn khoảng một nửa.</p>
+      <h2>Em thử xem</h2>
+      <ol><li>Chạy hai lần và so sánh. Các hạt nhân phân rã có theo thứ tự giống nhau không?</li><li>Bật <b>Nung nóng</b> rồi chạy lại. Đường biểu diễn có đổi không?</li></ol>
+      <p class="note">Phóng xạ là quá trình tự phát, không phụ thuộc nhiệt độ hay áp suất. Mô hình có 500 hạt nhân và cho mỗi chu kì bán rã trôi qua trong 6 giây.</p>
+    </section>
+    <section id="know" data-for="e b">
+      <h2>Các loại tia</h2>
+      <table><tr><th>Tia</th><th>Bản chất</th><th>Tốc độ</th></tr><tr><td class="a">α</td><td>Hạt nhân helium</td><td>khoảng 0,05c</td></tr><tr><td class="b">β⁻</td><td>Electron</td><td>gần bằng c</td></tr><tr><td class="p">β⁺</td><td>Positron</td><td>gần bằng c</td></tr><tr><td class="g">γ</td><td>Sóng điện từ</td><td>c</td></tr></table>
+      <p class="note">Tính với α 5,5 MeV và β 0,5 MeV, trong chân không. Tia β thật có nhiều mức năng lượng nên toả thành dải rộng. Tốc độ các hạt trên hình không theo tỉ lệ.</p>
+    </section>
+  </aside>
+</div>
+<dialog id="arDlg">
+  <h2>Xem trong không gian thật</h2>
+  <p id="arErr" role="alert"></p>
+  <div id="xrOpt" hidden><button id="goXR" class="main wide">Đặt lên mặt bàn</button><p>Quét điện thoại quanh mặt bàn, chạm để đặt mô hình rồi đi vòng quanh quan sát. Không cần in thẻ.</p></div>
+  <button id="goCam" class="main wide">Camera và thẻ AR</button>
+  <p>Hướng camera vào <a href="the-ar.html" target="_blank" rel="noopener">thẻ AR đã in</a>, mô hình sẽ đứng trên thẻ. Chưa có thẻ, mô hình hiện giữa khung hình và em kéo để xoay.</p>
+  <button id="arClose" class="wide">Đóng</button>
+</dialog>
+<script src="lib/three.min.js"></script>
+<script src="lib/cv.js"></script>
+<script src="lib/aruco.js"></script>
+<script src="physics.js"></script>
+<script src="models.js"></script>
+<script src="ar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
